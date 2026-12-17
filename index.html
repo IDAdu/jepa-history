@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JEPA 技术发展史</title>
-<meta name="claude:search" content="一份清爽配色、通俗讲解 JEPA（联合嵌入预测架构）从 2022 年提出到 2026 年发展的长文页面。按时间线讲 I-JEPA、V-JEPA、V-JEPA 2、VL-JEPA、LeJEPA、LeWorldModel 等关键节点，配有原理示意图、术语小词典和表征坍缩的图解。风格类似科普长文或技术演化综述。">
+<meta name="claude:search" content="一份清爽配色、通俗讲解 JEPA（联合嵌入预测架构）从 2022 年提出到 2026 年发展的长文页面。按时间线讲 I-JEPA、V-JEPA、V-JEPA 2、VL-JEPA、LeJEPA、LeWorldModel 等关键节点，配有左侧目录、原理示意图、术语小词典和表征坍缩的图解。风格类似科普长文或技术演化综述。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -96,8 +96,18 @@ nav.toc{border-block:1px solid var(--line);background:var(--bg)}
 nav.toc .scroll{display:flex;gap:6px;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto}
 nav.toc a{flex:none;padding:10px 12px;text-decoration:none;color:var(--ink);font-size:15px;border-radius:6px}
 nav.toc a:hover,nav.toc a:focus-visible{background:var(--pale);color:var(--blue);outline:2px solid var(--blue)}
+nav.toc a.on{color:var(--blue);background:var(--pale);font-weight:700}
+nav.toc .tt{display:none}
+@media(min-width:1100px){
+body{padding-left:210px}
+nav.toc{position:fixed;left:0;top:0;bottom:0;width:210px;border:0;border-right:1px solid var(--line);overflow-y:auto;z-index:5;padding:28px 0}
+nav.toc .tt{display:block;padding:0 24px 10px;font-weight:700;color:var(--mute);font-size:14px}
+nav.toc .scroll{flex-direction:column;gap:2px;padding:0 12px;overflow:visible}
+nav.toc a{padding:9px 12px;border-left:3px solid transparent;border-radius:0 6px 6px 0}
+nav.toc a.on{border-left-color:var(--blue)}
+}
 </style>
-<nav class="toc" aria-label="目录"><div class="scroll" id="toc"></div></nav>
+<nav class="toc" aria-label="目录"><div class="tt">目录</div><div class="scroll" id="toc"></div></nav>
 
 <style>
 .gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 28px;margin-top:18px}
@@ -358,6 +368,9 @@ footer{padding:20px max(5vw,16px);font-size:14px;color:var(--mute);border-top:1p
 {
 const toc=[["words","小词典"],["why","为什么提出"],["arch","基本结构"],["timeline","时间线"],["stages","逐阶段细看"],["collapse","表征坍缩"],["plan","机器人怎么用"],["ami","AMI Labs"],["sun","孙俊涵的位置"],["verdict","三个判断"],["src","信源"]];
 document.getElementById('toc').innerHTML=toc.map(([i,t])=>`<a href="#${i}">${t}</a>`).join('');
+const links=[...document.querySelectorAll('#toc a')];
+const spy=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}},{rootMargin:'-20% 0px -70% 0px'});
+toc.forEach(([i])=>{const el=document.getElementById(i);if(el)spy.observe(el)});
 
 const gloss=[
 ["表征 / embedding","模型对一样东西的「理解」，存成一串数字。好比你看到一只猫，脑子里不会存每根猫毛，只存「橘色、胖、在睡觉」这种要点。"],
