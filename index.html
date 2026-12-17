@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JEPA 技术发展史</title>
+<meta name="claude:search" content="一份清爽配色、通俗讲解 JEPA（联合嵌入预测架构）从 2022 年提出到 2026 年发展的长文页面。按时间线讲 I-JEPA、V-JEPA、V-JEPA 2、VL-JEPA、LeJEPA、LeWorldModel 等关键节点，配有原理示意图、术语小词典和表征坍缩的图解。风格类似科普长文或技术演化综述。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1a1c);--ink:light-dark(#1d2b33,#e4eef0);--mute:light-dark(#6a7c85,#93a7ad);--red:light-dark(#ef6f5e,#ff8a7a);--blue:light-dark(#1595a3,#4fd1c5);--pale:light-dark(#f0f8f8,#142427);--line:light-dark(#dcebec,#22393d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 Inter,"Noto Sans SC","PingFang SC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;font-weight:700;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px);letter-spacing:-.01em}h2{font-size:clamp(26px,3.4vw,36px);margin-top:.2em}h3{font-size:21px;margin-top:1.4em}
+p{margin:.6em 0}a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.text{max-width:70ch}
+.mute{color:var(--mute)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero .lede{font-size:19px}
+.kicker{color:var(--blue);font-weight:600;margin-bottom:.4em}
+.fig svg{width:100%;height:auto;display:block}
+.fig figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band"><div class="wrap hero">
+<div>
+<p class="kicker">技术演化长文 · 更新至 2026 年 12 月</p>
+<h1>JEPA 技术发展史</h1>
+<p class="lede">一句话版本：JEPA 主张 AI 不要去猜「下一个字、下一个像素」，而是猜「接下来会发生什么的要点」。它先在图片和视频上证明这条路能走通，再走向机器人和语言，2025 年底起主战场转到一个老毛病：<b>模型学着学着会「偷懒学崩」</b>。浙大博士生孙俊涵 12 月宣称「彻底解决 JEPA」，说的就是这个阶段。</p>
+<p class="mute">读完你会知道：JEPA 和 ChatGPT 这类大语言模型差在哪，五年里每一步解决了什么问题，现在卡在哪里，以及该怎么看「彻底解决」这种说法。</p>
+</div>
+<figure class="fig">
+<svg viewBox="0 0 560 420" role="img" aria-label="生成式模型与 JEPA 的对比示意图">
+<text x="10" y="24" font-size="17" font-weight="700" fill="var(--ink)">同一个问题：杯子被推下桌子，接下来会怎样？</text>
+<rect x="10" y="44" width="260" height="360" rx="10" fill="var(--pale)"/>
+<text x="26" y="74" font-size="16" font-weight="700" fill="var(--red)">生成式路线</text>
+<text x="26" y="96" font-size="13" fill="var(--mute)">把下一帧的每个像素都画出来</text>
+<rect x="40" y="118" width="70" height="44" rx="4" fill="none" stroke="var(--ink)"/>
+<path d="M60 162 l10-26 h30 l-6 26z" fill="var(--ink)" opacity=".75"/>
+<text x="75" y="182" font-size="12" text-anchor="middle" fill="var(--mute)">现在</text>
+<path d="M118 140 h36" stroke="var(--ink)" stroke-width="2" marker-end="url(#a)"/>
+<g>
+<rect x="162" y="110" width="92" height="92" rx="4" fill="none" stroke="var(--red)"/>
+<g fill="var(--red)" opacity=".7">
+<rect x="170" y="182" width="6" height="4"/><rect x="182" y="176" width="5" height="5"/><rect x="194" y="186" width="8" height="3"/><rect x="208" y="178" width="4" height="6"/><rect x="220" y="185" width="7" height="4"/><rect x="232" y="180" width="5" height="5"/><rect x="178" y="190" width="4" height="4"/><rect x="214" y="192" width="6" height="3"/><rect x="240" y="190" width="5" height="4"/>
+</g>
+<path d="M175 130 q8 -10 16 0 t16 0" stroke="var(--red)" fill="none" opacity=".5"/>
+<path d="M210 124 q8 -10 16 0 t16 0" stroke="var(--red)" fill="none" opacity=".5"/>
+</g>
+<text x="208" y="222" font-size="12" text-anchor="middle" fill="var(--mute)">预测的下一帧</text>
+<text x="26" y="262" font-size="14" fill="var(--ink)">要猜：每片碎片落在哪、</text>
+<text x="26" y="284" font-size="14" fill="var(--ink)">反光怎么变、背景树叶怎么晃</text>
+<text x="26" y="318" font-size="14" fill="var(--red)" font-weight="600">大量算力花在猜不准、</text>
+<text x="26" y="340" font-size="14" fill="var(--red)" font-weight="600">也不重要的细节上</text>
+<text x="26" y="380" font-size="12" fill="var(--mute)">代表：ChatGPT（猜下一个字）、Sora 类视频模型</text>
+
+<rect x="290" y="44" width="260" height="360" rx="10" fill="var(--pale)"/>
+<text x="306" y="74" font-size="16" font-weight="700" fill="var(--blue)">JEPA 路线</text>
+<text x="306" y="96" font-size="13" fill="var(--mute)">只预测「要点」长什么样</text>
+<rect x="306" y="118" width="70" height="44" rx="4" fill="none" stroke="var(--ink)"/>
+<path d="M326 162 l10-26 h30 l-6 26z" fill="var(--ink)" opacity=".75"/>
+<text x="341" y="182" font-size="12" text-anchor="middle" fill="var(--mute)">现在</text>
+<path d="M384 140 h30" stroke="var(--ink)" stroke-width="2" marker-end="url(#a)"/>
+<g font-size="13" fill="var(--blue)">
+<rect x="420" y="112" width="118" height="88" rx="6" fill="none" stroke="var(--blue)" stroke-width="2"/>
+<text x="432" y="136">杯子：在下落</text>
+<text x="432" y="160">高度：越来越低</text>
+<text x="432" y="184">结果：会碎</text>
+</g>
+<text x="479" y="222" font-size="12" text-anchor="middle" fill="var(--mute)">预测的「要点」</text>
+<text x="306" y="262" font-size="14" fill="var(--ink)">只关心和决策有关的信息，</text>
+<text x="306" y="284" font-size="14" fill="var(--ink)">不可预测的细节直接扔掉</text>
+<text x="306" y="318" font-size="14" fill="var(--blue)" font-weight="600">算力省下来，可以在脑子里</text>
+<text x="306" y="340" font-size="14" fill="var(--blue)" font-weight="600">快速预演很多种行动</text>
+<text x="306" y="380" font-size="12" fill="var(--mute)">代表：I-JEPA、V-JEPA、LeWorldModel</text>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)"/></marker></defs>
+</svg>
+<figcaption>示意图：两条路线最根本的区别，在于「预测的对象」不同。</figcaption>
+</figure>
+</div></header>
+
+<style>
+nav.toc{border-block:1px solid var(--line);background:var(--bg)}
+nav.toc .scroll{display:flex;gap:6px;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav.toc a{flex:none;padding:10px 12px;text-decoration:none;color:var(--ink);font-size:15px;border-radius:6px}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--pale);color:var(--blue);outline:2px solid var(--blue)}
+</style>
+<nav class="toc" aria-label="目录"><div class="scroll" id="toc"></div></nav>
+
+<style>
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 28px;margin-top:18px}
+.gl div{border-top:2px solid var(--blue);padding-top:10px}
+.gl b{display:block;font-size:18px;margin-bottom:4px}
+.gl span{font-size:15.5px}
+</style>
+<section class="band" id="words"><div class="wrap">
+<h2>先懂 8 个词，后面就都能看懂</h2>
+<p class="text mute">后文会反复出现这些词。每个都配了一个生活里的类比。</p>
+<div class="gl" id="gloss"></div>
+</div></section>
+
+<style>
+.why{background:var(--pale)}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px;margin-top:20px}
+.three h3{margin-top:0;color:var(--blue)}
+.big{font-size:44px;font-weight:700;line-height:1;color:var(--blue);display:block;margin-bottom:8px}
+</style>
+<section class="band why" id="why"><div class="wrap">
+<h2>为什么会有 JEPA：LeCun 对大语言模型的三个不满</h2>
+<p class="text">JEPA 的提出者是 Yann LeCun：卷积神经网络之父、2018 年图灵奖得主、曾任 Meta 首席 AI 科学家。他是业内最出名的「LLM 怀疑派」，经常说：如果你想做人类水平的 AI，就别去研究 LLM。他的理由可以归成三条。</p>
+<div class="three">
+<div><span class="big">一</span><h3>世界太细碎，逐像素预测是浪费</h3><p>预测「杯子掉下去会怎样」，关键信息只有「会掉、会碎」。生成式模型却被迫把每个像素都猜一遍，其中大部分本来就无法准确预测（树叶怎么晃、光怎么反射），算力白白耗在噪音上。</p></div>
+<div><span class="big">二</span><h3>文字只是世界的一小片</h3><p>LeCun 常举的例子：一个 4 岁小孩通过眼睛接收的信息量，已经超过最大的语言模型读过的全部文字。只靠读文字，学不到「东西松手会掉」这种物理常识。</p></div>
+<div><span class="big">三</span><h3>真正的智能要能先预演再行动</h3><p>人在做事前会在脑子里想「这样做会怎样」，然后挑最好的方案。这需要一个世界模型。LLM 擅长的是接着往下说，并不真的在模拟世界。</p></div>
+</div>
+<p class="text">所以 JEPA 的整体思路是：<b>先把世界压缩成要点，再在要点层面做预测和规划。</b>下面这张图是它的基本结构，后面所有变体都是在这个骨架上改。</p>
+</div></section>
+
+<style>
+.arch{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.arch ol{padding-left:1.2em}.arch li{margin:.5em 0}
+@media(max-width:820px){.arch{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="arch"><div class="wrap arch">
+<figure class="fig scroll">
+<svg viewBox="0 0 620 300" role="img" aria-label="JEPA 基本结构示意图" style="min-width:480px">
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)"/></marker></defs>
+<g font-size="14" fill="var(--ink)">
+<rect x="10" y="40" width="110" height="60" rx="8" fill="var(--pale)" stroke="var(--line)"/><text x="65" y="66" text-anchor="middle" font-weight="700">看得见的部分</text><text x="65" y="86" text-anchor="middle" font-size="12" fill="var(--mute)">x：视频前半段</text>
+<rect x="10" y="200" width="110" height="60" rx="8" fill="var(--pale)" stroke="var(--line)"/><text x="65" y="226" text-anchor="middle" font-weight="700">要预测的部分</text><text x="65" y="246" text-anchor="middle" font-size="12" fill="var(--mute)">y：视频后半段</text>
+<path d="M120 70 h40" stroke="var(--ink)" stroke-width="2" marker-end="url(#b)"/>
+<path d="M120 230 h40" stroke="var(--ink)" stroke-width="2" marker-end="url(#b)"/>
+<rect x="164" y="40" width="110" height="60" rx="8" fill="none" stroke="var(--blue)" stroke-width="2"/><text x="219" y="66" text-anchor="middle" font-weight="700" fill="var(--blue)">编码器</text><text x="219" y="86" text-anchor="middle" font-size="12" fill="var(--mute)">提炼要点</text>
+<rect x="164" y="200" width="110" height="60" rx="8" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 4"/><text x="219" y="226" text-anchor="middle" font-weight="700" fill="var(--blue)">目标编码器</text><text x="219" y="246" text-anchor="middle" font-size="12" fill="var(--mute)">提炼「标准答案」</text>
+<path d="M274 70 h40" stroke="var(--ink)" stroke-width="2" marker-end="url(#b)"/>
+<rect x="318" y="40" width="120" height="60" rx="8" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="378" y="66" text-anchor="middle" font-weight="700">预测器</text><text x="378" y="86" text-anchor="middle" font-size="12" fill="var(--mute)">也可接入「动作」</text>
+<path d="M438 70 h40" stroke="var(--ink)" stroke-width="2" marker-end="url(#b)"/>
+<circle cx="520" cy="70" r="30" fill="none" stroke="var(--blue)" stroke-width="2"/><text x="520" y="75" text-anchor="middle" font-weight="700" fill="var(--blue)">预测的要点</text>
+<path d="M274 230 h216" stroke="var(--ink)" stroke-width="2" marker-end="url(#b)"/>
+<circle cx="520" cy="230" r="30" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 4"/><text x="520" y="235" text-anchor="middle" font-weight="700" fill="var(--blue)">真实的要点</text>
+<path d="M520 100 v100" stroke="var(--red)" stroke-width="3"/>
+<text x="532" y="146" fill="var(--red)" font-weight="700">比较两者差距</text>
+<text x="532" y="166" fill="var(--red)" font-size="12">训练就是缩小这个差距</text>
+</g>
+</svg>
+</figure>
+<div>
+<h2>JEPA 的骨架只有四步</h2>
+<ol>
+<li><b>切分：</b>把一段数据分成「看得见的」和「要预测的」两部分，比如遮住一张图的几块，或者只给视频的前半段。</li>
+<li><b>提炼：</b>两部分分别过编码器，各自变成一串数字（要点）。</li>
+<li><b>预测：</b>预测器根据「看得见的要点」去猜「被遮部分的要点」。做机器人时，还会把「我打算做的动作」也喂进去。</li>
+<li><b>比较：</b>只比要点之间的差距，不去还原像素或文字。</li>
+</ol>
+<p class="mute">注意看右下角那条红线：预测值和标准答案<b>都是模型自己算出来的</b>。这埋下了 JEPA 最大的隐患，后面的「表征坍缩」一节会讲。</p>
+</div>
+</div></section>
+
+<style>
+.tl{background:var(--pale)}
+.rows{margin-top:20px}
+.row{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row .y{font-weight:700;font-size:15px;color:var(--blue)}
+.bar{position:relative;height:34px}
+.bar i{position:absolute;top:0;bottom:0;border-radius:4px;display:flex;align-items:center;padding:0 10px;font-style:normal;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;margin-top:14px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+</style>
+<section class="band tl" id="timeline"><div class="wrap">
+<h2>五年五个阶段：从一篇设想到一家估值 35 亿美元的公司</h2>
+<p class="text">横条位置表示发布时间（2022 年 6 月至 2026 年 12 月）。颜色代表它在解决哪类问题。</p>
+<div class="legend"><span style="--c:var(--ink)">理念</span><span style="--c:var(--blue)">看懂世界</span><span style="--c:#3aa76d">行动与规划</span><span style="--c:#f0a23b">语言与多模态</span><span style="--c:var(--red)">防坍缩与稳定训练</span></div>
+<div class="rows" id="rows"></div>
+</div></section>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:clamp(16px,4vw,56px);border-top:3px solid var(--blue);padding-top:22px;margin-top:40px}
+.stage:first-of-type{margin-top:10px}
+.stage .no{font-size:15px;color:var(--mute)}
+.stage .when{font-size:44px;font-weight:700;line-height:1;color:var(--blue);margin:6px 0 10px}
+.stage .sum{font-size:16px}
+.card{margin:18px 0 0}
+.card{background:var(--pale);border-radius:12px;padding:18px 20px}
+.card h3{margin:0 0 6px;font-size:21px}
+.qa{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 14px;margin:10px 0}
+.qa dt{font-weight:700;color:var(--blue)}
+.qa dd{margin:0}
+.note{background:light-dark(#fff6e8,#2a2416);padding:12px 16px;border-radius:6px;font-size:15.5px;margin-top:12px}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.qa{grid-template-columns:minmax(0,1fr)}.qa dt{margin-top:6px}}
+</style>
+<section class="band" id="stages"><div class="wrap" id="stagebox">
+<h2>逐个阶段细看</h2>
+<p class="text mute">每个代表作都按同一个格式讲：它要解决什么问题、怎么做的、效果如何、为什么重要。</p>
+</div></section>
+
+<style>
+.col{background:var(--pale)}
+.colgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.steps{counter-reset:s;list-style:none;padding:0;margin:16px 0}
+.steps li{position:relative;padding:12px 0 12px 54px;border-bottom:1px solid var(--line)}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:12px;width:38px;height:38px;border-radius:50%;background:var(--blue);color:var(--bg);display:grid;place-items:center;font-weight:700}
+.steps li.hot::before{background:#3aa76d}
+.steps b{display:block}
+@media(max-width:820px){.colgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band col" id="collapse"><div class="wrap">
+<h2>核心难题：表征坍缩，以及人们怎么一步步对付它</h2>
+<div class="colgrid">
+<div>
+<p>回到骨架图里那条红线：JEPA 的「标准答案」也是模型自己算的。这就给了模型一个作弊空间：<b>如果编码器把所有输入都变成同一串数字，那预测器每次都能猜中，误差永远是零。</b></p>
+<p>这就像一个学生发现，只要出题人和答题人都是自己，干脆每题都写「C」，永远满分。模型「学会了」，但什么都没学到。这就叫<b>表征坍缩</b>。它有两种：</p>
+<ul>
+<li><b>完全坍缩：</b>所有输入都变成几乎同一个点。</li>
+<li><b>维度坍缩：</b>没缩成一个点，但只用了很少几个方向，信息被挤扁了。</li>
+</ul>
+<p>生成式模型没有这个问题，因为它的标准答案是真实的像素或文字，没法作弊。所以防坍缩是 JEPA 这类方法独有、也最要命的技术门槛。</p>
+</div>
+<figure class="fig">
+<svg viewBox="0 0 520 300" role="img" aria-label="健康表征、完全坍缩、维度坍缩三种情况示意">
+<g font-size="14" fill="var(--ink)" text-anchor="middle">
+<rect x="8" y="20" width="160" height="200" rx="8" fill="var(--bg)" stroke="var(--line)"/>
+<rect x="180" y="20" width="160" height="200" rx="8" fill="var(--bg)" stroke="var(--line)"/>
+<rect x="352" y="20" width="160" height="200" rx="8" fill="var(--bg)" stroke="var(--line)"/>
+<g id="healthy" fill="var(--blue)"></g>
+<g id="full" fill="var(--red)"></g>
+<g id="dim" fill="var(--red)"></g>
+<text x="88" y="250" font-weight="700" fill="var(--blue)">健康</text><text x="88" y="272" font-size="12" fill="var(--mute)">不同输入分散开</text>
+<text x="260" y="250" font-weight="700" fill="var(--red)">完全坍缩</text><text x="260" y="272" font-size="12" fill="var(--mute)">全挤成一个点</text>
+<text x="432" y="250" font-weight="700" fill="var(--red)">维度坍缩</text><text x="432" y="272" font-size="12" fill="var(--mute)">被压成一条线</text>
+</g>
+</svg>
+<figcaption>每个点代表一个输入被模型理解后的位置。点越分散，说明模型越能区分不同的东西。</figcaption>
+</figure>
+</div>
+<h3>防坍缩的四代解法</h3>
+<ol class="steps">
+<li><b>第一代：对比学习，用「反例」逼模型区分（2018-2020）</b>代表 SimCLR、MoCo。告诉模型「这两张是同一只猫，要靠近；那张是狗，要远离」。管用，但需要大量反例，算力贵，而且「谁算反例」要人设计。</li>
+<li><b>第二代：慢半拍的老师 + 不许抄答案（2020-2025）</b>代表 BYOL、DINO，I-JEPA 和 V-JEPA 也属于这一代。给「标准答案」那一侧配一个更新得很慢的老师网络（EMA），再切断它的梯度（stop-gradient），让学生没法和老师串通。效果好，但这是经验技巧，为什么有效一直说不太清，调参很玄学。</li>
+<li><b>第三代：直接规定答案要「摊开」（2021-2025）</b>代表 VICReg。在损失里加几项规则：每个维度都要有足够变化，不同维度之间不要重复。比较透明，但要同时平衡好几项损失，超参数多。</li>
+<li class="hot"><b>第四代：用一个数学原则一步到位（2025.11 至今）</b>代表 LeJEPA 的 SIGReg。LeCun 团队证明了：要点的最理想分布是「各向同性高斯分布」（各个方向都均匀散开的一团）。于是只需要一个正则项，把要点往这个形状拉，坍缩就从原理上不会发生，老师网络、stop-gradient 这些补丁全都可以去掉。之后的 LeWorldModel、孙俊涵的 SADL，都是在这一代上继续改。</li>
+</ol>
+</div></section>
+
+<style>
+.plan .colgrid{align-items:center}
+</style>
+<section class="band plan" id="plan"><div class="wrap">
+<h2>JEPA 怎么让机器人做事：在脑子里预演</h2>
+<div class="colgrid">
+<div>
+<p>光会「看懂」还不够，世界模型的价值在于<b>行动前先预演</b>。V-JEPA 2-AC 和 LeWorldModel 用的是同一套流程：</p>
+<ol class="steps">
+<li><b>给目标</b>拍一张「我想要桌面变成这样」的照片，编码成目标要点。</li>
+<li><b>想方案</b>随机想出很多种可能的动作序列。</li>
+<li><b>脑内预演</b>每个方案都让世界模型在要点空间里推演一遍：这么做之后会变成什么样。</li>
+<li><b>挑最好的</b>选最接近目标要点的方案，只执行第一步，然后看看真实世界，再重新预演（这叫模型预测控制，MPC）。</li>
+</ol>
+</div>
+<div>
+<p>因为全程在「要点」上推演，不用画出未来的画面，所以比视频生成式世界模型快得多。但第 2、3 步要试很多方案，仍然是速度瓶颈。</p>
+<p>孙俊涵的 <b>INTACT</b> 就是冲着这个瓶颈去的：训练一个模块，让模型看到「现在」和「目标」两张图，<b>直接</b>给出动作方案，跳过「随机试很多方案」这一步。按论文自报的数据，规划耗时从 1.48 秒降到 4.8 毫秒。</p>
+<p class="note">这类「看目标直接出动作」的思路并非孙俊涵独有，有评论指出 2026 年 5 月的 GC-IDM 论文已有类似探索。</p>
+</div>
+</div>
+</div></section>
+
+<style>
+.ami{background:light-dark(#e6f4fa,#112a33);color:var(--ink)}
+.ami h2{color:var(--ink)}
+.ami .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:24px;margin:22px 0}
+.ami .figs b{display:block;font-size:44px;line-height:1;color:var(--blue)}
+.ami .figs span{font-size:15px;color:var(--mute)}
+
+</style>
+<section class="band ami" id="ami"><div class="wrap">
+<h2>从论文到公司：LeCun 离开 Meta，创办 AMI Labs</h2>
+<div class="figs">
+<div><b>10.3 亿</b><span>美元种子轮，2026 年 3 月宣布，欧洲史上最大种子轮</span></div>
+<div><b>35 亿</b><span>美元投前估值</span></div>
+<div><b>4 城</b><span>总部巴黎，另设纽约、蒙特利尔、新加坡</span></div>
+</div>
+<div class="text">
+<p>LeCun 在 2025 年底离开 Meta，2026 年 1 月创办 AMI Labs（Advanced Machine Intelligence）。本轮由 Cathay Innovation、Greycroft、Hiro Capital、HV Capital、Bezos Expeditions 联合领投。LeCun 担任执行董事长，不任 CEO，CEO 是 Alexandre LeBrun（医疗 AI 公司 Nabla 创始人），他本人继续在纽约大学任教。</p>
+<p>公司的技术主线就是 JEPA，瞄准工业监测、机器人、医疗等物理世界场景，并承诺开放研究。LeWorldModel 等 2026 年的重要论文，作者里都有 AMI 或 LeCun 的 NYU 团队。这意味着 JEPA 从 Meta 内部的研究项目，变成了一家独立公司的全部赌注。</p>
+</div>
+</div></section>
+
+<style>
+.sun .colgrid{align-items:start}
+.check{list-style:none;padding:0}
+.check li{padding:10px 0 10px 34px;position:relative;border-bottom:1px solid var(--line)}
+.check li::before{content:"";position:absolute;left:4px;top:16px;width:16px;height:16px;border:2px solid var(--blue);border-radius:3px}
+</style>
+<section class="band sun" id="sun"><div class="wrap">
+<h2>孙俊涵站在哪个位置</h2>
+<div class="colgrid">
+<div>
+<p>把他放回时间线上看，他的工作都在「第五阶段」：</p>
+<ul>
+<li><b>INTACT（2026 年 7 月，一作）：</b>解决「学到要点后怎么高效转成动作」，即上面说的跳过随机试方案。</li>
+<li><b>SADL（2026 年 11 月，一作）：</b>解决坍缩。他的视角是「供需」：编码器能提供的区分度（供给）不够预测任务的需要（需求）时，才出手纠正，够了就不管。按论文自报，10 次重复训练里，出现坍缩的次数从 5 次降到 0 次。实验建在 LeWorldModel 之上。</li>
+<li><b>2026 年 12 月 13 日的宣称：</b>「彻底解决 JEPA、多模态时代来了、LLM 走错了路」。截至 12 月 17 日，论文、代码、权重都还没公开，只有推文和流出的聊天截图。</li>
+</ul>
+<p>他的两篇论文都是这个阶段扎实的增量工作；但「彻底解决」的说法远远超出了这两篇能证明的范围。</p>
+</div>
+<div>
+<h3 style="margin-top:0">判断他的新成果，只看这四条</h3>
+<ul class="check">
+<li>换了数据集、换了任务，是否还能稳定防坍缩，而不只是在特定实验环境里有效</li>
+<li>视觉、语言等多种数据一起训练时，能否证明它们互相促进，而不只是对齐</li>
+<li>机器人控制能否从仿真走到复杂的真实世界</li>
+<li>其他团队能否独立复现出同样结果</li>
+</ul>
+<p class="mute">这四条来自雷峰网等媒体的总结，也是学术界判断任何「突破」的通行标准。</p>
+</div>
+</div>
+</div></section>
+
+<style>
+.verdict{background:var(--pale)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px;margin-top:16px}
+.vgrid h3{margin-top:0}
+.vgrid h3 em{font-style:normal;color:var(--blue)}
+</style>
+<section class="band verdict" id="verdict"><div class="wrap">
+<h2>三个判断：JEPA 现在走到哪了</h2>
+<div class="vgrid">
+<div><h3><em>配方</em>已经定型</h3><p>五年下来，主流做法收敛成一个套路：先在海量无标注视频上学要点，再用少量机器人数据学「动作会带来什么变化」，最后在要点空间里预演和规划。V-JEPA 2-AC、LeWorldModel、INTACT 都是这个配方。</p></div>
+<div><h3>竞争焦点变成<em>稳、简、快</em></h3><p>2025 年底以前，问题是「能不能用」；之后变成「能不能不靠玄学技巧就稳定训练、能不能简单到单卡就能跑、规划能不能足够快」。孙俊涵事件争的也是这一块。</p></div>
+<div><h3><em>规模化</em>还没被证明</h3><p>目前最漂亮的结果来自千万级参数的小模型和仿真任务。JEPA 能不能像 LLM 一样「越大越强」，还没有答案。而 V-JEPA 2 接 LLM 做视频问答、VL-JEPA 用要点生成文字，都说明两条路线眼下更像互补，「LLM 走错了路」暂时没有证据支撑。</p></div>
+</div>
+</div></section>
+
+<style>
+.src ol{columns:2 320px;column-gap:40px;font-size:15px;padding-left:1.3em}
+.src li{break-inside:avoid;margin-bottom:8px}
+footer{padding:20px max(5vw,16px);font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+</style>
+<section class="band src" id="src"><div class="wrap">
+<h2>信源</h2>
+<ol id="srcs"></ol>
+</div></section>
+<footer>整理于 2026 年 12 月 17 日。论文中的效果数字均为作者自报；孙俊涵相关信息截至当日，新成果尚未公开。</footer>
+
+<script>
+{
+const toc=[["words","小词典"],["why","为什么提出"],["arch","基本结构"],["timeline","时间线"],["stages","逐阶段细看"],["collapse","表征坍缩"],["plan","机器人怎么用"],["ami","AMI Labs"],["sun","孙俊涵的位置"],["verdict","三个判断"],["src","信源"]];
+document.getElementById('toc').innerHTML=toc.map(([i,t])=>`<a href="#${i}">${t}</a>`).join('');
+
+const gloss=[
+["表征 / embedding","模型对一样东西的「理解」，存成一串数字。好比你看到一只猫，脑子里不会存每根猫毛，只存「橘色、胖、在睡觉」这种要点。"],
+["生成式模型","直接预测原始数据。ChatGPT 一个字一个字猜下一个词，视频模型一个像素一个像素画下一帧。"],
+["JEPA","全称联合嵌入预测架构。不猜原始数据，只猜要点：看到前半段，预测后半段的表征。"],
+["世界模型","AI 脑子里的「物理模拟器」，能回答「如果我这么做，世界会变成什么样」。"],
+["自监督学习","不用人工标注，从数据里自己出题考自己。比如把图遮一块，让模型猜被遮住的部分。"],
+["表征坍缩","模型偷懒，把所有输入都理解成同一个东西。像学生发现每题填 C 也能满分，就不再认真学。"],
+["零样本迁移","没在某个环境里专门训练过，直接上去也能用。比如没见过这台机械臂，照样能控制它。"],
+["冻结评估","训练好的模型不再改动，直接拿去做别的任务，用来检验它学到的要点是不是通用。"]];
+document.getElementById('gloss').innerHTML=gloss.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+
+const C={i:'var(--ink)',s:'var(--blue)',a:'#3aa76d',l:'#f0a23b',c:'var(--red)'};
+const start=2022.42,end=2026.97,pos=y=>((y-start)/(end-start)*100);
+const items=[
+[2022.45,"LeCun 立场论文","i"],
+[2023.45,"I-JEPA 图片","s"],
+[2024.12,"V-JEPA 视频","s"],
+[2025.45,"V-JEPA 2 上机械臂","a"],
+[2025.7,"LLM-JEPA","l"],
+[2025.86,"LeJEPA / SIGReg","c"],
+[2025.94,"VL-JEPA","l"],
+[2026.08,"Rectified LpJEPA","c"],
+[2026.2,"V-JEPA 2.1","s"],
+[2026.2,"LeWorldModel","c"],
+[2026.5,"INTACT（孙俊涵）","a"],
+[2026.87,"SADL（孙俊涵）","c"],
+[2026.95,"「彻底解决」宣称","c"]];
+document.getElementById('rows').innerHTML=items.map(([y,t,k])=>{const p=Math.min(pos(y),72);return `<div class="row"><span class="y">${Math.floor(y)}.${String(Math.round((y%1)*12)+1).padStart(2,'0')}</span><div class="bar"><i style="left:${p}%;background:${C[k]};max-width:${100-p}%">${t}</i></div></div>`}).join('');
+
+const stages=[
+{no:"第一阶段",when:"2022",title:"蓝图：一篇长文定方向",sum:"只有设想，没有能跑的模型。",cards:[
+{h:"《A Path Towards Autonomous Machine Intelligence》（2022 年 6 月）",q:"如何造出像人和动物一样，能理解世界、预演后果、自主规划的 AI。",d:"LeCun 画了一整套「类人智能」架构：感知、世界模型、判断好坏的代价函数、行动、短期记忆等模块，JEPA 是其中「世界模型怎么学」的答案。他还提出分层版 H-JEPA：低层预测「下一秒手怎么动」，高层预测「十分钟后饭做好没」，像人一样在不同时间尺度上计划。",e:"没有实验，当时外界的普遍反应是：想法好，但训不训得出来？",w:"它给了后面所有工作一个共同的目标和框架，也是 LeCun 公开对 LLM 路线「另起炉灶」的宣言。"}]},
+{no:"第二阶段",when:"2023",title:"图片：证明「只猜要点」学得到东西",sum:"Meta FAIR 拿出第一个能跑的 JEPA。",cards:[
+{h:"I-JEPA（2023 年 6 月，CVPR 2023）",q:"只预测要点、不还原像素，到底能不能学到好的视觉理解？",d:"把一张图切成小方块，遮住几大块，只给模型看一块「上下文」，让它预测被遮区域的要点。两个关键设计：被遮的区域要足够大，逼模型理解语义（这里该是狗头），而不是靠周边像素颜色去猜；给的上下文要分布得够开，提供足够线索。",e:"不需要「数据增强」（以前要人为把图翻转、裁剪、调色来造训练数据），学到的特征在分类等任务上表现好，而且很省算力：用它训练大模型 ViT-Huge，比老方法 iBOT 训练小模型 ViT-Small 还快。",w:"Meta 称它是第一个基于 LeCun 愿景的模型。它的预测器可以看作一个原始的世界模型，只不过只理解一张静态图。同期何恺明的 MAE 是遮住后还原像素，两者正好代表了「猜像素」和「猜要点」两条路。"}]},
+{no:"第三阶段",when:"2024",title:"视频：看懂运动",sum:"从静止的图到流动的世界。",cards:[
+{h:"V-JEPA（2024 年 2 月）",q:"图片是静止的，世界是动的。能不能光看视频就学会运动规律？",d:"把视频在空间和时间上都切块、遮掉一部分，预测被遮部分的要点。坚持极简：只有「预测要点」这一个目标，不借现成图片模型、不用文字、不用标注、不还原像素。训练用了约 200 万条公开视频。",e:"学到的特征冻结后直接拿去用，在各类视频和图片任务上都表现不错，尤其擅长理解动作。",w:"迈出「看视频学物理」的第一步。但这时它只会看，不会做。"}]},
+{no:"第四阶段",when:"2025",title:"行动与语言：从看懂到能用",sum:"JEPA 第一次控制真机器人，也开始碰语言。",cards:[
+{h:"V-JEPA 2 与 V-JEPA 2-AC（2025 年 6 月）",q:"看视频学到的要点，能不能直接用来控制机器人？",d:"分两步走。第一步：12 亿参数的模型在超过 100 万小时的互联网视频上学要点，完全不用动作数据。第二步：把它冻住，再用不到 62 小时的机器人视频（Droid 数据集），训练一个「动作条件预测器」，学会「做这个动作，要点会怎么变」，这就是 V-JEPA 2-AC。",e:"在两个不同实验室的 Franka 机械臂上零样本部署，给一张目标照片，就能完成伸手、抓取、搬放。另外，它在动作理解、预测人下一步动作等测试上也拿到了当时最好的成绩；接上语言模型后能做视频问答。",w:"第一次证明「海量视频 + 少量机器人数据」这个配方可行。机器人数据又贵又少，这个配方直击具身智能最大的痛点。"},
+{h:"LLM-JEPA（2025 年 9 月）与 VL-JEPA（2025 年 12 月，ICLR 2026）",q:"JEPA 的思路能不能用到语言上？",d:"LLM-JEPA 尝试把「预测要点」的目标加进语言模型训练。VL-JEPA 更进一步：一个看图说话的模型，不再一个字一个字地生成回答，而是先预测「回答的要点」，需要输出文字时，才用一个轻量解码器把要点翻译成文字。",e:"在同样的视觉编码器和训练数据下，VL-JEPA 比传统做法更强，可训练参数却少一半；在视频分类和检索上超过 CLIP、SigLIP2 等模型；按需解码还能把解码次数减少约 2.85 倍，适合实时视频流。",w:"这是孙俊涵说的「多模态时代」的出发点：要点层面统一图像、视频和语言。"}]},
+{no:"第五阶段",when:"2025.11 起",title:"稳、简、快：攻克坍缩",sum:"焦点转到训练稳定性和规划效率，也是当前的主战场。",cards:[
+{h:"LeJEPA 与 SIGReg（2025 年 11 月）",q:"能不能不靠一堆说不清原理的技巧，从根上防止坍缩？",d:"Balestriero 和 LeCun 先从理论上证明：要点的理想分布，是各个方向都均匀散开的一团（各向同性高斯分布）。再设计一个叫 SIGReg 的正则项，把要点往这个形状拉。",e:"只需要一个超参数，计算量随数据线性增长，训练稳定；老师网络、stop-gradient 等补丁全部可以拿掉。",w:"这是 JEPA 理论上的转折点。媒体认为这大概是 LeCun 离开 Meta 前在 Meta 的最后一篇论文。之后 Rectified LpJEPA（2026.02）、C-JEPA（ICLR 2026，加入物体级因果推理）、VISReg（2026.06）都是它的变体或扩展。"},
+{h:"V-JEPA 2.1（2026 年 3 月）",q:"V-JEPA 2 擅长理解「整体场景」，但抓东西需要知道每个物体精确在哪。",d:"把训练信号从「只有被遮的块」扩展到「所有块」，并在模型的多个中间层都施加监督，让精细的位置信息保留到最后。",e:"在精细定位和整体理解两类任务上都明显超过 V-JEPA 2；报道称机器人抓取成功率提升约 20%。",w:"说明 JEPA 学到的要点可以既抽象又精细。"},
+{h:"LeWorldModel（2026 年 3 月，NeurIPS 2026）",q:"能不能让一个 JEPA 世界模型直接从原始像素开始，端到端稳定训练，而且简单到人人能跑？",d:"只用两项损失：一项预测下一步的要点，一项用 SIGReg 的思路让要点保持高斯分布。可调的损失超参数从 6 个降到 1 个。",e:"只有约 1500 万参数，一张 GPU 几小时就能训完，一次完整规划不到 1 秒，比同类方法 DINO-WM 快约 47 倍。",w:"把 JEPA 世界模型从「大厂才玩得起」变成「研究生也能复现」，孙俊涵的 SADL 实验就建在它之上。门槛降低后跟进的研究越来越多，LeCun 称 JEPA 提出四年来相关论文已有约 4400 篇。"}]}];
+document.getElementById('stagebox').insertAdjacentHTML('beforeend',stages.map(s=>`<div class="stage"><div><div class="no">${s.no}</div><div class="when">${s.when}</div><h3 style="margin-top:0">${s.title}</h3><p class="sum mute">${s.sum}</p></div><div>${s.cards.map(c=>`<div class="card"><h3>${c.h}</h3><dl class="qa"><dt>要解决</dt><dd>${c.q}</dd><dt>怎么做</dt><dd>${c.d}</dd><dt>效果</dt><dd>${c.e}</dd><dt>为什么重要</dt><dd>${c.w}</dd></dl></div>`).join('')}</div></div>`).join(''));
+
+let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const dots=(id,f)=>{document.getElementById(id).innerHTML=Array.from({length:60},()=>{const [x,y]=f();return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" opacity=".75"/>`}).join('')};
+const g=()=>{let u=r()||1e-6,v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+dots('healthy',()=>[88+g()*26,120+g()*26]);
+dots('full',()=>[260+g()*3,120+g()*3]);
+dots('dim',()=>{const t=g()*34;return [432+t,120-t*.9+g()*2.5]});
+
+const src=[
+["LeCun，A Path Towards Autonomous Machine Intelligence（2022）","https://openreview.net/pdf?id=BZ5a1r-kVsf"],
+["I-JEPA 论文，arXiv 2301.08243","https://arxiv.org/abs/2301.08243"],
+["Meta AI 博客：I-JEPA","https://ai.meta.com/blog/yann-lecun-ai-model-i-jepa/"],
+["V-JEPA 论文，arXiv 2404.08471","https://arxiv.org/abs/2404.08471"],
+["V-JEPA 2 论文，arXiv 2506.09985","https://arxiv.org/abs/2506.09985"],
+["Meta AI 博客：V-JEPA 2","https://ai.meta.com/blog/v-jepa-2-world-model-benchmarks/"],
+["V-JEPA 2.1 论文，arXiv 2603.14482","https://arxiv.org/abs/2603.14482"],
+["VL-JEPA 论文，arXiv 2512.10942","https://arxiv.org/abs/2512.10942"],
+["LeJEPA 论文，arXiv 2511.08544","https://arxiv.org/abs/2511.08544"],
+["Rectified LpJEPA，arXiv 2602.01456","https://arxiv.org/abs/2602.01456"],
+["LeWorldModel 论文，arXiv 2603.19312","https://arxiv.org/abs/2603.19312"],
+["TechCrunch：AMI Labs 融资 10.3 亿美元","https://techcrunch.com/2026/03/09/yann-lecuns-ami-labs-raises-1-03-billion-to-build-world-models/"],
+["Futurum：AMI Labs 种子轮分析","https://futurumgroup.com/insights/yann-lecuns-ami-raises-1bn-seed-round-is-the-world-model-era-finally-here"],
+["The Decoder：LeJEPA 与 LeCun 离开 Meta","https://the-decoder.com/?p=29126"],
+["孙俊涵个人主页（INTACT、SADL）","https://davidsunok.github.io"],
+["雷峰网：「彻底解决 JEPA」刷屏 24 小时后","https://www.leiphone.com/category/ai/zQAjSeeo6gglippn.html"],
+["虎嗅：浙大博一学生自称「通关 JEPA」","https://m.huxiu.com/article/4914083.html"]];
+document.getElementById('srcs').innerHTML=src.map(([t,u])=>`<li><a href="${u}">${t}</a></li>`).join('');
+}
+</script>
+</body>
+</html>
